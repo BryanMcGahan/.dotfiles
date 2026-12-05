@@ -10,6 +10,7 @@ One file, [`mise/.config/mise/config.toml`](mise/.config/mise/config.toml), decl
 | `[bootstrap.packages]` | OS packages: Homebrew on macOS, apt/dnf/pacman on Linux |
 | `[dotfiles]` | Symlinks from `~` into this repo |
 | `[bootstrap.user]` | Login shell (zsh) |
+| `[tasks.bootstrap]` | Script run at the end of every bootstrap: installs apps that have no package (Herdr) |
 
 On every machine `~/.config/mise` is a **symlink to `mise/.config/mise` in this repo**, so
 anything that edits the global mise config (`mise use -g`, etc.) edits this repo directly.
@@ -54,6 +55,7 @@ This:
 2. links `~/.config/mise` → `~/.dotfiles/mise/.config/mise`
 3. installs OS packages, symlinks the dotfiles, sets zsh as the login shell
 4. installs every tool in `[tools]`
+5. runs `[tasks.bootstrap]`, which installs the Herdr desktop app if it's missing
 
 **Machine already has a `~/.zshrc` (or other dotfiles)?** Bootstrap refuses to overwrite
 them. Back them up, then re-run with `--force-dotfiles`:
@@ -143,6 +145,26 @@ Third-party Homebrew taps just work by name, e.g. `"brew:owner/tap/formula"`.
 To remove a package, delete its line. Mise won't uninstall it. To clean up, preview with
 `mise bootstrap packages prune --dry-run`. **Careful:** prune also removes Homebrew
 formulae you installed by hand outside this config.
+
+### Add an app that only has an install script
+
+Some apps (like the Herdr desktop app) have no Homebrew/apt package, only a
+`curl ... | sh` installer. Add them to `[tasks.bootstrap]` in `config.toml`.
+
+That task runs at the end of **every** `mise bootstrap`, so guard each installer with
+an "already installed?" check, or it reinstalls every time:
+
+```toml
+[tasks.bootstrap]
+run = '''
+if [ ! -e "$HOME/Applications/Herdr.app" ] && [ ! -e "${XDG_DATA_HOME:-$HOME/.local/share}/herdr-app" ]; then
+  curl -fsSL https://releases.herdr.dev/app/install.sh | sh
+fi
+'''
+```
+
+Read a script before adding it: it runs on every machine you bootstrap. Test it with
+`mise bootstrap --only task`.
 
 ### Add a dotfile
 

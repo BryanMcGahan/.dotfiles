@@ -53,3 +53,14 @@ cc = { os = "linux", names = { apt = "build-essential", dnf = "gcc", pacman = "b
 # --------------------------------------------------------------- shell
 [bootstrap.user]
 login_shell = "zsh"
+
+# ---------------------------------------------------------------- tasks
+# Runs at the end of every `mise bootstrap`, so keep it safe to repeat.
+[tasks.bootstrap]
+description = "Install apps that have no package (they update themselves afterwards)"
+run = '''
+# Herdr desktop app (+ herdr-core): ~/Applications on macOS, ~/.local/share on Linux
+if [ ! -e "$HOME/Applications/Herdr.app" ] && [ ! -e "${XDG_DATA_HOME:-$HOME/.local/share}/herdr-app" ]; then
+  curl -fsSL https://releases.herdr.dev/app/install.sh | sh
+fi
+'''
