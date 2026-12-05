@@ -1,4 +1,55 @@
+# Global mise config. ~/.config/mise is a symlink to this directory, so
+# `mise use -g <tool>` (alias: mi) writes straight into the dotfiles repo.
+#
+# New machine (macOS or Linux):
+#   curl https://mise.run | sh
+#   ~/.local/bin/mise bootstrap --from https://github.com/BryanMcGahan/.dotfiles.git \
+#     --from-dir ~/.dotfiles --config-dir mise/.config/mise
+# Later: mise bootstrap --update
+
+# ---------------------------------------------------------------- tools
+# Installed by mise itself: same binaries on macOS and Linux, no brew needed.
 [tools]
 bun = "latest"
 go = "latest"
 node = "latest"
+
+bat = "latest"
+bottom = "latest"
+eza = "latest"
+fzf = "latest"
+gh = "latest"
+just = "latest"
+lazygit = "latest"
+neovim = "latest"
+ripgrep = "latest"
+starship = "latest"
+zoxide = "latest"
+
+# ------------------------------------------------------------- packages
+# OS packages: Homebrew on macOS, apt/dnf/pacman on Linux.
+[bootstrap.packages]
+"brew:tmux" = { os = "macos" }
+tmux = { os = "linux" }
+zsh = { os = "linux" }
+git = { os = "linux" }
+curl = { os = "linux" }
+# C compiler, needed by nvim-treesitter
+cc = { os = "linux", names = { apt = "build-essential", dnf = "gcc", pacman = "base-devel" } }
+
+"brew:anomalyco/tap/opencode-v2" = { os = "macos" }
+"brew-cask:ghostty" = { os = "macos" }
+"brew-cask:bitwarden" = { os = "macos" }
+
+# ------------------------------------------------------------- dotfiles
+[dotfiles]
+"~/.zshrc" = { source = "~/.dotfiles/zsh/.zshrc" }
+"~/.zprofile" = { source = "~/.dotfiles/zsh/.zprofile" }
+"~/.tmux.conf" = { source = "~/.dotfiles/tmux/.tmux.conf" }
+"~/.config/nvim" = { source = "~/.dotfiles/nvim/.config/nvim" }
+"~/.config/ghostty" = { source = "~/.dotfiles/ghostty/.config/ghostty" }
+"~/.bin" = { source = "~/.dotfiles/bin/.bin" }
+
+# --------------------------------------------------------------- shell
+[bootstrap.user]
+login_shell = "zsh"
