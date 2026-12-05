@@ -138,7 +138,7 @@ tmux = { os = "linux" }                 # unprefixed: apt / dnf / pacman, whiche
 openssl = { os = "linux", names = { apt = "libssl-dev", dnf = "openssl-devel" } }
 ```
 
-Third-party Homebrew taps just work by name, e.g. `"brew:anomalyco/tap/opencode-v2"`.
+Third-party Homebrew taps just work by name, e.g. `"brew:owner/tap/formula"`.
 
 To remove a package, delete its line. Mise won't uninstall it. To clean up, preview with
 `mise bootstrap packages prune --dry-run`. **Careful:** prune also removes Homebrew
@@ -196,7 +196,7 @@ Guard it in `.zshrc`:
 
 - **Linux** is configured but hasn't been tested on a real machine yet. Expect the first
   run to need small fixes.
-- **macOS-only:** Ghostty, Bitwarden, and opencode-v2 are installed only on macOS.
+- **macOS-only:** Ghostty and Bitwarden are installed only on macOS.
 - **Update mise itself:** `mise self-update`, or `mise bootstrap --self-update`.
 - Full docs: [bootstrap](https://mise.jdx.dev/bootstrap.html),
   [packages](https://mise.jdx.dev/bootstrap/packages/),
