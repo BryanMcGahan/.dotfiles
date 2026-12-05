@@ -10,6 +10,7 @@ One file, [`mise/.config/mise/config.toml`](mise/.config/mise/config.toml), decl
 | `[bootstrap.packages]` | OS packages: Homebrew on macOS, apt/dnf/pacman on Linux |
 | `[dotfiles]` | Symlinks from `~` into this repo |
 | `[bootstrap.user]` | Login shell (zsh) |
+| `[bootstrap.settings.macos.*]` | macOS preferences: Dock, Finder, keyboard, Dark mode, screenshots |
 | `[tasks.bootstrap]` | Script run at the end of every bootstrap: installs apps that have no package (Herdr) |
 
 On every machine `~/.config/mise` is a **symlink to `mise/.config/mise` in this repo**, so
@@ -53,7 +54,7 @@ This:
 
 1. clones this repo to `~/.dotfiles`
 2. links `~/.config/mise` → `~/.dotfiles/mise/.config/mise`
-3. installs OS packages, symlinks the dotfiles, sets zsh as the login shell
+3. installs OS packages, symlinks the dotfiles, applies macOS settings, sets zsh as the login shell
 4. installs every tool in `[tools]`
 5. runs `[tasks.bootstrap]`, which installs the Herdr desktop app if it's missing
 
@@ -73,6 +74,7 @@ Preview first if you want to see what would happen: add `--dry-run`.
 ### 3. Finish up
 
 - Open a new terminal so `.zshrc` and `.zprofile` load.
+- macOS: log out and back in so the keyboard and Dock settings take effect everywhere.
 - `gh auth login` to sign in to GitHub (needed for pushing changes back).
 - Launch `nvim` once; LazyVim installs its plugins.
 
@@ -202,6 +204,38 @@ Delete its line from `[dotfiles]`, then remove the symlink and put a real file b
 ```sh
 rm ~/.foo && cp ~/.dotfiles/foo/.foo ~/.foo
 ```
+
+### Change macOS settings
+
+They live in the `macOS settings` part of `config.toml`:
+
+- `[bootstrap.settings.macos.dock]`, `.finder`, `.keyboard`, `.trackpad`: named settings
+  ([list of keys](https://mise.jdx.dev/bootstrap/macos-defaults.html))
+- `[bootstrap.settings.macos.defaults]`: anything else, as raw `defaults write` values:
+
+  ```toml
+  "com.apple.screencapture" = { "disable-shadow" = true }   # domain = { key = value }
+  ```
+
+Apply and restart the apps that cache their settings:
+
+```sh
+mise bootstrap macos defaults apply      # add --dry-run to preview
+killall Dock Finder SystemUIServer       # keyboard changes need a log out
+mise bootstrap macos defaults status     # anything that drifted shows "differs"
+```
+
+**Finding a setting's key:** run `defaults read > /tmp/before`, change it in System
+Settings, run `defaults read > /tmp/after`, then `diff /tmp/before /tmp/after`.
+
+Gotchas:
+
+- Values are written literally: `~` and `{{ env.HOME }}` are **not** expanded. Anything
+  that needs your home path (like the screenshot folder) goes in `[tasks.bootstrap]` as a
+  `defaults write` with `$HOME`.
+- Match the type macOS stores. If status keeps showing `differs (real; expected integer)`,
+  write the value as a float (e.g. `tilesize = 17.0`).
+- The Dock `apps` list replaces the whole Dock. Only list apps every Mac will have.
 
 ### macOS-only or Linux-only shell config
 

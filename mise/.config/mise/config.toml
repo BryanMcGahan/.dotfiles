@@ -54,11 +54,56 @@ cc = { os = "linux", names = { apt = "build-essential", dnf = "gcc", pacman = "b
 [bootstrap.user]
 login_shell = "zsh"
 
+# ------------------------------------------------------- macOS settings
+# Ignored on Linux. Dock/Finder/menu bar pick up changes after
+# `killall Dock Finder SystemUIServer`; keyboard settings after logging out.
+[bootstrap.settings.macos.dock]
+autohide = true
+autohide_delay = 0.0
+magnification = true
+show_recents = false
+mru_spaces = false
+apps = [
+  "/Applications/Ghostty.app",
+  "~/Applications/Herdr.app",
+  "/Applications/Safari.app",
+  "/System/Applications/Mail.app",
+  "/System/Applications/Calendar.app",
+  "/System/Applications/Reminders.app",
+]
+
+[bootstrap.settings.macos.finder]
+show_all_files = true
+show_pathbar = true
+show_status_bar = true
+show_extensions_warning = false
+sort_folders_first = true
+preferred_view_style = "list"
+
+[bootstrap.settings.macos.keyboard]
+key_repeat = 2
+initial_key_repeat = 15
+press_and_hold = false
+automatic_capitalization = false
+automatic_spelling_correction = false
+fn_state = true
+
+[bootstrap.settings.macos.defaults]
+"com.apple.dock" = { tilesize = 17.0 }  # the Dock stores this as a float
+NSGlobalDomain = { AppleInterfaceStyle = "Dark", AppleShowAllExtensions = true }
+"com.apple.screencapture" = { "disable-shadow" = true }  # location is set in [tasks.bootstrap]
+
 # ---------------------------------------------------------------- tasks
 # Runs at the end of every `mise bootstrap`, so keep it safe to repeat.
 [tasks.bootstrap]
 description = "Install apps that have no package (they update themselves afterwards)"
 run = '''
+# Screenshots go to ~/Pictures/Screenshots (needs $HOME, so it lives here, not in settings)
+if [ "$(uname -s)" = Darwin ]; then
+  mkdir -p "$HOME/Pictures/Screenshots"
+  defaults write com.apple.screencapture location "$HOME/Pictures/Screenshots"
+fi
+
 # Herdr desktop app (+ herdr-core): ~/Applications on macOS, ~/.local/share on Linux
 if [ ! -e "$HOME/Applications/Herdr.app" ] && [ ! -e "${XDG_DATA_HOME:-$HOME/.local/share}/herdr-app" ]; then
   curl -fsSL https://releases.herdr.dev/app/install.sh | sh
