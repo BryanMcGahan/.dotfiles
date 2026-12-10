@@ -1,5 +1,17 @@
 # .dotfiles
 
+> **Archived (2026-12-10).** Dotfiles are now tracked in place by mise and synced
+> automatically to the private `BryanMcGahan/dotfiles-history` repo. Nothing here is
+> linked anymore. New machine:
+>
+> ```sh
+> curl https://mise.run | sh
+> ~/.local/bin/mise bootstrap --adopt BryanMcGahan/dotfiles-history
+> ```
+>
+> See `docs/2026-12-10-mise-tracking-design.md`. The rest of this README describes the old
+> symlink setup.
+
 macOS + Linux machine setup driven by [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html).
 
 One file, [`mise/.config/mise/config.toml`](mise/.config/mise/config.toml), declares everything:
