@@ -76,7 +76,7 @@ Preview first if you want to see what would happen: add `--dry-run`.
 - Open a new terminal so `.zshrc` and `.zprofile` load.
 - macOS: log out and back in so the keyboard and Dock settings take effect everywhere.
 - `gh auth login` to sign in to GitHub (needed for pushing changes back).
-- Launch `nvim` once; LazyVim installs its plugins.
+- Launch `nvim` once; it asks to install its plugins (vim.pack), and Mason installs the language tools.
 
 ---
 

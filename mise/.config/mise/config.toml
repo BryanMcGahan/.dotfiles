@@ -22,6 +22,7 @@ gh = "latest"
 just = "latest"
 lazygit = "latest"
 neovim = "latest"
+tree-sitter = "latest" # builds nvim-treesitter parsers
 ripgrep = "latest"
 starship = "latest"
 zoxide = "latest"
